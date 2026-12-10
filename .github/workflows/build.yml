@@ -1,5 +1,5 @@
 
-name: Build Auto Firework
+name: Build Auto Firework 1.21.11
 
 on:
   push:
@@ -23,36 +23,19 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '9.2.0'
+          gradle-version: '8.14.3'
 
-      - name: Find Project and Build
-        shell: bash
+      - name: Extract Project
         run: |
-          set -e
+          unzip -o auto-firework-1.21.11-root-fixed.zip -d project
 
-          PROJECT_DIR=$(find . -type f \
-            \( -name settings.gradle -o -name settings.gradle.kts \) \
-            -printf '%h\n' | head -n 1)
-
-          if [ -z "$PROJECT_DIR" ]; then
-            echo "ERROR: Gradle settings file not found!"
-            find . -maxdepth 4 -type f
-            exit 1
-          fi
-
-          echo "Project directory: $PROJECT_DIR"
-          cd "$PROJECT_DIR"
-
-          if [ -f ./gradlew ]; then
-            chmod +x ./gradlew
-            ./gradlew --no-daemon clean build
-          else
-            gradle --no-daemon clean build
-          fi
+      - name: Build Mod
+        working-directory: project
+        run: gradle --no-daemon clean build
 
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
           name: Auto-Firework-1.21.11
-          path: '**/build/libs/*.jar'
+          path: project/build/libs/*.jar
           if-no-files-found: error
